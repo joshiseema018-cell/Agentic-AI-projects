@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Currency Converter</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e0eafc, #cfdef3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            color: #243047;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .icon {
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #253b68;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #344563;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 15px;
+            border: 1px solid #d5dce8;
+            border-radius: 12px;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            border-color: #5578db;
+            box-shadow: 0 0 0 3px rgba(85, 120, 219, 0.12);
+        }
+
+        .examples {
+            margin: 18px 0 22px;
+        }
+
+        .examples p {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .example {
+            display: inline-block;
+            background: #edf2ff;
+            color: #405da8;
+            padding: 8px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 4px 3px 4px 0;
+            cursor: pointer;
+            border: none;
+        }
+
+        .example:hover {
+            background: #dce5ff;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #4263c7;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .convert-btn:hover {
+            background: #304da8;
+            transform: translateY(-1px);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 23px;
+            background: #f0f7ff;
+            border: 1px solid #d9e9ff;
+            border-radius: 14px;
+        }
+
+        .result-title {
+            color: #526987;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .converted-amount {
+            font-size: 30px;
+            font-weight: bold;
+            color: #2457a7;
+            overflow-wrap: anywhere;
+        }
+
+        .original-amount {
+            color: #64748b;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .details {
+            border-top: 1px solid #d9e5f5;
+            margin-top: 20px;
+            padding-top: 15px;
+            font-size: 13px;
+            color: #526987;
+            line-height: 2;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 14px;
+            background: #fff0f0;
+            border: 1px solid #ffd0d0;
+            color: #bd3333;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 23px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <div class="icon">💱</div>
+            <h1>Currency Converter</h1>
+            <p class="subtitle">
+                Convert currencies easily using simple English.
+            </p>
+        </div>
+
+        <form action="/" method="post">
+
+            <label for="query">What would you like to convert?</label>
+
+            <textarea
+                id="query"
+                name="query"
+                placeholder="Example: Convert 100 USD to INR"
+                required
+            >{{ query or "" }}</textarea>
+
+            <div class="examples">
+                <p>Try these examples:</p>
+
+                <button type="button" class="example"
+                    onclick="setExample('Convert 100 USD to INR')">
+                    100 USD to INR
+                </button>
+
+                <button type="button" class="example"
+                    onclick="setExample('Convert 500 INR to USD')">
+                    500 INR to USD
+                </button>
+
+                <button type="button" class="example"
+                    onclick="setExample('Convert 200 EUR to USD')">
+                    200 EUR to USD
+                </button>
+            </div>
+
+            <button type="submit" class="convert-btn">
+                Convert Currency →
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        {% if result %}
+
+            <div class="result">
+
+                <p class="result-title">Conversion successful</p>
+
+                <div class="converted-amount">
+                    {{ "%.2f"|format(result.converted_amount) }}
+                    {{ result.target_currency }}
+                </div>
+
+                <p class="original-amount">
+                    Original amount:
+                    {{ result.original_amount }}
+                    {{ result.source_currency }}
+                </p>
+
+                <div class="details">
+                    <p>
+                        <strong>From:</strong>
+                        {{ result.source_name }}
+                        ({{ result.source_currency }})
+                    </p>
+
+                    <p>
+                        <strong>To:</strong>
+                        {{ result.target_name }}
+                        ({{ result.target_currency }})
+                    </p>
+
+                    <p>
+                        <strong>Exchange rate:</strong>
+                        1 {{ result.source_currency }}
+                        = {{ "%.6f"|format(result.exchange_rate) }}
+                        {{ result.target_currency }}
+                    </p>
+
+                    <p>
+                        <strong>Rate date:</strong>
+                        {{ result.rate_date }}
+                    </p>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <script>
+        function setExample(value) {
+            document.getElementById("query").value = value;
+        }
+    </script>
+
+</body>
+</html>
