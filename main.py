@@ -4,6 +4,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from currency_project.agent import convert, AgentError
 
+# SEEMA
 BASE_DIR = Path(__file__).resolve().parent
 app = FastAPI(title="Currency Converter Agent", description="AI-powered natural language currency converter")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
