@@ -7,7 +7,21 @@ LLM_API_URL=os.getenv("LLM_API_URL")
 LLM_API_KEY=os.getenv("LLM_API_KEY")
 LLM_MODEL=os.getenv("LLM_MODEL")
 EXCHANGE_API_URL="https://api.frankfurter.dev/v1"
+PROMPT_FILE = BASE_DIR /  "instructions.txt"
 class AgentError(Exception): pass
+
+
+def load_prompt():
+
+    try:
+        with open(PROMPT_FILE, "r", encoding="utf-8") as file:
+            return file.read()
+
+    except FileNotFoundError:
+        raise AgentError("Currency prompt file not found.")
+
+    except Exception as e:
+        raise AgentError(f"Unable to load prompt: {str(e)}")
 
 def extract_json(data):
     try:
@@ -25,33 +39,7 @@ def understand_request(user_input):
             'LLM configuration is missing. Please check your .env file.'
         )
 
-    system_prompt = """
-    You are a currency conversion assistant.
-
-    Extract the following information from the user's request:
-    1. amount
-    2. from_currency
-    3. to_currency
-
-    Rules:
-    - Identify currencies using their three-letter ISO codes.
-    - INR means Indian Rupee.
-    - USD means US Dollar.
-    - EUR means Euro.
-    - If the user says "convert 100 USD to INR",
-      return amount=100, from_currency=USD, to_currency=INR.
-    - If the user provides only one currency, do not guess
-      the missing currency.
-    - If information is missing, return null for that field.
-
-    Return only valid JSON in this format:
-
-    {
-        "amount": 100,
-        "from_currency": "USD",
-        "to_currency": "INR"
-    }
-    """
+    system_prompt = load_prompt()
 
     payload = {
         "model": LLM_MODEL,
